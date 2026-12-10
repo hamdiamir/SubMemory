@@ -1,0 +1,80 @@
+\documentclass[a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows, fit, calc, positioning}
+\usepackage{tikz-uml}
+\tikzumlset{actor below=0.4cm, fill usecase=white, fill class=white, text=black, draw=black}
+
+\begin{document}
+\begin{center}
+\Large\textbf{SubMemory -- Diagramma dei casi d'uso}
+\vspace{0.3cm}
+
+\begin{tikzpicture}[scale=0.8, transform shape]
+    \begin{umlsystem}[x=4]{SubMemory}
+        % colonna sinistra
+        \umlusecase[x=0, y=0,     width=2.4cm, name=registrazione]{Registrazione}
+        \umlusecase[x=0, y=-2.5,  width=2.4cm, name=accesso]{Accesso}
+        \umlusecase[x=0, y=-5,    width=2.4cm, name=profilo]{Modifica profilo}
+        \umlusecase[x=0, y=-7.5,  width=2.4cm, name=aggiunta]{Aggiunta abbonamento}
+        \umlusecase[x=0, y=-10,   width=2.4cm, name=visualizza]{Visualizzazione abbonamenti}
+        \umlusecase[x=0, y=-12.5, width=2.4cm, name=promemoria]{Configurazione promemoria}
+        \umlusecase[x=0, y=-15,   width=2.4cm, name=storico]{Storico finanziario}
+        \umlusecase[x=0, y=-17.5, width=2.4cm, name=creazione]{Creazione gruppo}
+        \umlusecase[x=0, y=-20,   width=2.4cm, name=membri]{Gestione membri}
+        \umlusecase[x=0, y=-22.5, width=2.4cm, name=pagamento]{Registrazione pagamento quota}
+        \umlusecase[x=0, y=-25,   width=2.4cm, name=saldo]{Consultazione saldo e debiti}
+
+        % colonna destra
+        \umlusecase[x=6, y=-2.5,  width=2.4cm, name=recupero]{Recupero password}
+        \umlusecase[x=6, y=-7.5,  width=2.4cm, name=modifica]{Modifica abbonamento}
+        \umlusecase[x=6, y=-10,   width=2.4cm, name=elimina]{Eliminazione abbonamento}
+        \umlusecase[x=6, y=-12.5, width=2.4cm, name=notifica]{Ricezione notifica di scadenza}
+        \umlusecase[x=6, y=-15,   width=2.4cm, name=report]{Report risparmio}
+        \umlusecase[x=6, y=-17.5, width=2.4cm, name=modalita]{Selezione modalit\`a di divisione}
+        \umlusecase[x=6, y=-20,   width=2.4cm, name=invito]{Invito nuovi membri}
+    \end{umlsystem}
+
+    % attori (il nome del nodo coincide con il testo)
+    \umlactor[x=0,  y=0]{Visitatore}
+    \umlactor[x=0,  y=-9]{Utente registrato}
+    \umlactor[x=0,  y=-19]{Amministratore gruppo}
+    \umlactor[x=15, y=-12.5]{Sistema notifiche}
+
+    % generalizzazione
+    \umlinherit{Amministratore gruppo}{Utente registrato}
+
+    % associazioni
+    \umlassoc{Visitatore}{registrazione}
+    \umlassoc{Utente registrato}{accesso}
+    \umlassoc{Utente registrato}{profilo}
+    \umlassoc{Utente registrato}{aggiunta}
+    \umlassoc{Utente registrato}{visualizza}
+    \umlassoc{Utente registrato}{promemoria}
+    \umlassoc{Utente registrato}{storico}
+    \umlassoc{Utente registrato}{pagamento}
+    \umlassoc{Utente registrato}{saldo}
+    \umlassoc{Amministratore gruppo}{creazione}
+    \umlassoc{Amministratore gruppo}{membri}
+    \umlassoc{Sistema notifiche}{notifica}
+
+    % include
+    \umlinclude{aggiunta}{accesso}
+    \umlinclude{storico}{accesso}
+    \umlinclude{saldo}{accesso}
+    \umlinclude{creazione}{accesso}
+    \umlinclude{pagamento}{saldo}
+
+    % extend (il caso opzionale punta al caso base)
+    \umlextend{recupero}{accesso}
+    \umlextend{modifica}{visualizza}
+    \umlextend{elimina}{visualizza}
+    \umlextend{report}{storico}
+    \umlextend{modalita}{creazione}
+    \umlextend{invito}{membri}
+    \umlextend{notifica}{promemoria}
+\end{tikzpicture}
+\end{center}
+\end{document}

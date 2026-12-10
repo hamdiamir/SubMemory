@@ -1,0 +1,167 @@
+\documentclass[a3paper,landscape]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1cm]{geometry}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows, fit, calc, positioning}
+\usepackage{tikz-uml}
+\tikzumlset{fill class=white, text=black, draw=black}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+\adjustbox{max size={\textwidth}{\textheight}}{%
+\begin{tikzpicture}
+
+% ================= CLASSI =================
+\umlclass[x=0, y=0]{Utente}{
+  - idUtente : int \\
+  - nome : String \\
+  - email : String \\
+  - passwordHash : String \\
+  - dataRegistrazione : Date
+}{
+  + registra() : void \\
+  + accedi() : bool \\
+  + aggiungiAbbonamento() : void \\
+  + creaGruppo() : Gruppo \\
+  + calcolaSaldo() : decimal \\
+  + storicoFinanziario() : List
+}
+
+\umlclass[x=12, y=0]{Abbonamento}{
+  - idAbbonamento : int \\
+  - nome : String \\
+  - costo : decimal \\
+  - periodicita : Periodicita \\
+  - dataInizio : Date \\
+  - dataProssimoRinnovo : Date \\
+  - stato : StatoAbbonamento \\
+  - giorniPreavviso : int
+}{
+  + calcolaProssimoRinnovo() : Date \\
+  + giorniAllaScadenza() : int \\
+  + costoMensile() : decimal \\
+  + rinnova() : void \\
+  + sospendi() : void \\
+  + annulla() : void
+}
+
+\umlclass[x=24, y=0]{Categoria}{
+  - idCategoria : int \\
+  - nome : String \\
+  - colore : String
+}{
+  + rinomina() : void
+}
+
+\umlclass[x=6, y=9]{Notifica}{
+  - idNotifica : int \\
+  - messaggio : String \\
+  - canale : String \\
+  - dataInvio : Date \\
+  - letta : bool
+}{
+  + invia() : void \\
+  + segnaComeLetta() : void
+}
+
+\umlclass[x=-12, y=-8]{Membro}{
+  - idPartecipazione : int \\
+  - ruolo : RuoloGruppo \\
+  - dataIngresso : Date \\
+  - attivo : bool
+}{
+  + lascia() : void
+}
+
+\umlclass[x=0, y=-12]{Gruppo}{
+  - idGruppo : int \\
+  - nome : String \\
+  - dataCreazione : Date
+}{
+  + aggiungiMembro() : void \\
+  + rimuoviMembro() : void \\
+  + condividiAbbonamento() : Divisione
+}
+
+\umlclass[x=12, y=-12]{Divisione}{
+  - idDivisione : int \\
+  - modalita : ModalitaDivisione
+}{
+  + calcolaQuote() : List
+}
+
+\umlclass[x=24, y=-12]{Movimento}{
+  - idMovimento : int \\
+  - data : Date \\
+  - importo : decimal \\
+  - descrizione : String
+}{
+  + ripartisci() : List
+}
+
+\umlclass[x=12, y=-21]{Quota}{
+  - idQuota : int \\
+  - importo : decimal \\
+  - stato : StatoQuota \\
+  - dataScadenza : Date \\
+  - dataPagamento : Date
+}{
+  + segnaComePagata() : void
+}
+
+% ================= ENUMERAZIONI =================
+\umlclass[x=34, y=2]{Periodicita}{
+  settimanale \\ mensile \\ trimestrale \\ semestrale \\ annuale
+}{}
+
+\umlclass[x=34, y=-4]{StatoAbbonamento}{
+  attivo \\ sospeso \\ annullato \\ scaduto
+}{}
+
+\umlclass[x=24, y=-21]{ModalitaDivisione}{
+  equa \\ percentuale \\ importoFisso \\ perQuote
+}{}
+
+\umlclass[x=-12, y=-15]{RuoloGruppo}{
+  amministratore \\ membro
+}{}
+
+\umlclass[x=0, y=-21]{StatoQuota}{
+  daPagare \\ pagata \\ scaduta
+}{}
+
+% ================= RELAZIONI =================
+\umlassoc[mult1=1, mult2=0..*]{Utente}{Abbonamento}
+\umlassoc[mult1=0..*, mult2=1]{Abbonamento}{Categoria}
+\umlassoc[mult1=1, mult2=0..*]{Utente}{Notifica}
+\umlassoc[mult1=0..*, mult2=1]{Notifica}{Abbonamento}
+
+\umlassoc[mult1=1, mult2=0..*]{Utente}{Membro}
+\umlcompo[mult1=1, mult2=1..*]{Gruppo}{Membro}
+
+\umlassoc[mult1=0..*, mult2=0..*]{Abbonamento}{Divisione}
+\umlassoc[mult1=0..*, mult2=1]{Divisione}{Gruppo}
+
+\umlassoc[mult1=1, mult2=0..*]{Abbonamento}{Movimento}
+\umlassoc[mult1=1, mult2=1..*]{Movimento}{Quota}
+\umlassoc[mult1=0..*, mult2=1]{Quota}{Membro}
+\umlassoc[mult1=1, mult2=0..*]{Divisione}{Quota}
+
+% dipendenze verso le enumerazioni
+\umldep{Abbonamento}{Periodicita}
+\umldep{Abbonamento}{StatoAbbonamento}
+\umldep{Divisione}{ModalitaDivisione}
+\umldep{Membro}{RuoloGruppo}
+\umldep{Quota}{StatoQuota}
+
+\end{tikzpicture}%
+}
+\end{center}
+
+\end{document}

@@ -1,0 +1,144 @@
+\documentclass[a3paper,landscape]{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,positioning,calc}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\tikzset{
+  entita/.style={draw, rectangle, thick, minimum width=3cm, minimum height=1cm, fill=white, font=\bfseries},
+  relazione/.style={draw, diamond, thick, aspect=2, inner sep=1pt, fill=white},
+  attributo/.style={inner sep=3pt, font=\small, fill=white},
+  lbl/.style={font=\small, fill=white, inner sep=1pt}
+}
+
+\begin{document}
+\begin{center}
+\adjustbox{max size={0.92\textwidth}{0.92\textheight}}{%
+\begin{tikzpicture}
+
+% ================= ENTITA =================
+\node[entita] (utente)    at (-14,0)   {Utente};
+\node[entita] (abb)       at (14,0)    {Abbonamento};
+\node[entita] (notifica)  at (-14,9)   {Notifica};
+\node[entita] (categoria) at (14,9)    {Categoria};
+\node[entita] (mov)       at (0,-7)    {MovimentoFinanziario};
+\node[entita] (gruppo)    at (0,-16)   {Gruppo};
+
+% ================= RELAZIONI =================
+\node[relazione] (possiede)   at (0,0)      {possiede};
+\node[relazione] (riceve)     at (-14,4.5)  {riceve};
+\node[relazione] (appartiene) at (14,4.5)   {appartiene};
+\node[relazione] (riguarda)   at (0,6)      {riguarda};
+\node[relazione] (addebita)   at (-7,-4.5)  {addebita};
+\node[relazione] (genera)     at (7,-4.5)   {genera};
+\node[relazione] (partecipa)  at (-12,-9)   {partecipa};
+\node[relazione] (divide)     at (12,-9)    {divisione};
+\node[relazione] (crea)       at (-19,-9)   {crea};
+
+% ================= COLLEGAMENTI + CARDINALITA (min,max) =================
+% possiede: Utente -- Abbonamento
+\draw[thick] (utente.east) -- node[lbl,pos=0.2]{(0,N)} (possiede);
+\draw[thick] (possiede) -- node[lbl,pos=0.8]{(1,1)} (abb.west);
+
+% riceve: Utente -- Notifica
+\draw[thick] (utente.north) -- node[lbl,pos=0.3]{(0,N)} (riceve);
+\draw[thick] (riceve) -- node[lbl,pos=0.7]{(1,1)} (notifica.south);
+
+% riguarda: Notifica -- Abbonamento
+\draw[thick] (notifica.east) -- node[lbl,pos=0.2]{(1,1)} (riguarda);
+\draw[thick] (riguarda) -- node[lbl,pos=0.8]{(0,N)} (abb.north west);
+
+% appartiene: Abbonamento -- Categoria
+\draw[thick] (abb.north) -- node[lbl,pos=0.3]{(1,1)} (appartiene);
+\draw[thick] (appartiene) -- node[lbl,pos=0.7]{(0,N)} (categoria.south);
+
+% addebita: Utente -- Movimento
+\draw[thick] (utente.south east) -- node[lbl,pos=0.3]{(0,N)} (addebita);
+\draw[thick] (addebita) -- node[lbl,pos=0.7]{(0,N)} (mov.west);
+
+% genera: Abbonamento -- Movimento
+\draw[thick] (abb.south west) -- node[lbl,pos=0.3]{(0,N)} (genera);
+\draw[thick] (genera) -- node[lbl,pos=0.7]{(1,1)} (mov.east);
+
+% partecipa: Utente -- Gruppo
+\draw[thick] (utente.south) -- node[lbl,pos=0.3]{(0,N)} (partecipa);
+\draw[thick] (partecipa) -- node[lbl,pos=0.7]{(1,N)} (gruppo.north west);
+
+% crea: Utente -- Gruppo
+\draw[thick] (utente.south west) -- node[lbl,pos=0.3]{(0,N)} (crea);
+\draw[thick] (crea) -- node[lbl,pos=0.7]{(1,1)} (gruppo.south west);
+
+% divisione: Abbonamento -- Gruppo
+\draw[thick] (abb.south) -- node[lbl,pos=0.3]{(0,N)} (divide);
+\draw[thick] (divide) -- node[lbl,pos=0.7]{(0,N)} (gruppo.north east);
+
+% ================= ATTRIBUTI: Utente =================
+\node[attributo] (u1) at (-20.1,4.3)  {\underline{IdUtente}};
+\node[attributo] (u2) at (-21.2,1.9)  {nome};
+\node[attributo] (u3) at (-21.5,0)    {email};
+\node[attributo] (u4) at (-21.2,-1.9) {passwordHash};
+\foreach \a in {u1,u2,u3,u4} \draw (utente) -- (\a);
+
+% ================= ATTRIBUTI: Abbonamento =================
+\node[attributo] (a1) at (18.8,5.7)  {\underline{IdAbbonamento}};
+\node[attributo] (a2) at (20.4,4.0)  {nome};
+\node[attributo] (a3) at (21.2,1.9)  {costo};
+\node[attributo] (a4) at (21.5,0)    {periodicit\`a};
+\node[attributo] (a5) at (21.2,-1.9) {dataProssimoRinnovo};
+\node[attributo] (a6) at (20.4,-4.0) {giorniPreavviso};
+\node[attributo] (a7) at (18.8,-5.7) {stato};
+\foreach \a in {a1,a2,a3,a4,a5,a6,a7} \draw (abb) -- (\a);
+
+% ================= ATTRIBUTI: Notifica =================
+\node[attributo] (n1) at (-19.5,11.5) {\underline{IdNotifica}};
+\node[attributo] (n2) at (-14,12.6)   {messaggio};
+\node[attributo] (n3) at (-8.5,11.5)  {dataInvio};
+\node[attributo] (n4) at (-20.2,8)    {canale};
+\foreach \a in {n1,n2,n3,n4} \draw (notifica) -- (\a);
+
+% ================= ATTRIBUTI: Categoria =================
+\node[attributo] (c1) at (8.5,11.5)  {\underline{IdCategoria}};
+\node[attributo] (c2) at (14,12.6)   {nome};
+\node[attributo] (c3) at (19.5,11.5) {colore};
+\foreach \a in {c1,c2,c3} \draw (categoria) -- (\a);
+
+% ================= ATTRIBUTI: MovimentoFinanziario =================
+\node[attributo] (m1) at (-3,-10)    {\underline{IdMovimento}};
+\node[attributo] (m2) at (3,-10)     {data};
+\node[attributo] (m3) at (-1.2,-12.2) {importo};
+\node[attributo] (m4) at (1.8,-12.2)  {descrizione};
+\foreach \a in {m1,m2,m3,m4} \draw (mov) -- (\a);
+
+% ================= ATTRIBUTI: Gruppo =================
+\node[attributo] (g1) at (-5,-19)   {\underline{IdGruppo}};
+\node[attributo] (g2) at (0,-19.8)  {nome};
+\node[attributo] (g3) at (5,-19)    {dataCreazione};
+\foreach \a in {g1,g2,g3} \draw (gruppo) -- (\a);
+
+% ================= ATTRIBUTI: relazione addebita (quota) =================
+\node[attributo] (q1) at (-8.5,-1.6) {importoQuota};
+\node[attributo] (q2) at (-5.5,-2.2) {statoPagamento};
+\node[attributo] (q3) at (-2.8,-3.0) {dataPagamento};
+\foreach \a in {q1,q2,q3} \draw (addebita) -- (\a);
+
+% ================= ATTRIBUTI: relazione partecipa =================
+\node[attributo] (p1) at (-9.5,-7.4) {\underline{id}};
+\node[attributo] (p2) at (-7.6,-8.6) {ruolo};
+\node[attributo] (p3) at (-6.8,-10)  {dataIngresso};
+\foreach \a in {p1,p2,p3} \draw (partecipa) -- (\a);
+
+% ================= ATTRIBUTI: relazione divisione =================
+\node[attributo] (d1) at (9.5,-7.4) {\underline{id}};
+\node[attributo] (d2) at (7.6,-8.6) {modalit\`a};
+\node[attributo] (d3) at (6.8,-10)  {percentuale};
+\foreach \a in {d1,d2,d3} \draw (divide) -- (\a);
+
+\end{tikzpicture}%
+}
+\end{center}
+\end{document}
