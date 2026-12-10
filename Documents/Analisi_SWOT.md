@@ -1,7 +1,5 @@
 # Analisi SWOT
 
-L'analisi SWOT permette di individuare i principali punti di forza e di debolezza di SubMemory, insieme alle opportunità e alle possibili minacce legate alla sua realizzazione e al suo utilizzo.
-
 **Punti di forza (Strengths)**
 
 SubMemory offre in un'unica applicazione due funzionalità principali: la gestione degli abbonamenti e la suddivisione delle spese tra più persone. La possibilità di ricevere notifiche prima delle scadenze aiuta a evitare rinnovi dimenticati, mentre la gestione dei gruppi consente di organizzare le quote e tenere traccia dei pagamenti. L'applicazione punta inoltre a offrire un'esperienza semplice e intuitiva.
